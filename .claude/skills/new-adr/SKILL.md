@@ -3,15 +3,13 @@ name: new-adr
 description: Write a new architecture decision record in docs/decisions/ in MADR 4.0.0 format.
 disable-model-invocation: true
 argument-hint: "[title]"
-model: opus
-effort: high
 ---
 
 Write an architecture decision record for: $ARGUMENTS
 
 1. Read `docs/decisions/0000-template.md` and list `docs/decisions/` to find the existing
-   numbers. If `.handbook/` exists, check its ADR table for a number reserved for this
-   decision and use it; otherwise use the next free number. Never reuse a number.
+   numbers. Use the next free number, unless the operator names a reserved one. Never reuse
+   a number.
 2. Create `docs/decisions/NNNN-title-with-dashes.md`: four digits, then the title in
    lowercase with dashes.
 3. Fill every section of the template in MADR 4.0.0:
