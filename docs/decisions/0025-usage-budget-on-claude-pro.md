@@ -8,11 +8,13 @@ decision-makers: Anh Trinh
 
 ## Context and Problem Statement
 
-On Claude Pro, Claude chat and Claude Code share one five-hour limit and one weekly limit.
-Usage was high because Opus was the default model, long sessions re-sent their history,
-switching plan mode under `opusplan` rebuilt the prompt cache, tool output was verbose and
-the startup context was large (`CLAUDE.md`, rules, skill and subagent descriptions). Which
-model and effort should each kind of task use so the weekly limit lasts for the whole build?
+The operator works on Claude Pro, where usage is included in the subscription and, in the
+operator's experience, shares five-hour and weekly limits with Claude chat. The Claude Code
+documentation read on 29 November 2026 does not state that shared limit for Pro (Not
+verified). Usage was high because Opus was the default model, long sessions re-send their
+whole history, switching plan mode under `opusplan` rebuilds the prompt cache, tool output
+was verbose and `CLAUDE.md` and the rules load at the start of every session. Which model and
+effort should each kind of task use so the limits last for the whole build?
 
 ## Decision Drivers
 
@@ -43,7 +45,8 @@ bug that Sonnet failed twice. Details are in [model-routing.md](../model-routing
 
 ### Consequences
 
-* Good, because most work runs on the cheaper model and the always-loaded context is smaller
+* Good, because most work runs on the cheaper model and the context loaded at the start of
+  every session is smaller
 * Good, because Haiku subagents run searches and test runs without filling the main context
 * Bad, because Sonnet may need a second attempt on hard problems, which is then escalated to Opus
 * Bad, because the custom reviewer subagents are removed, so review relies on `/code-review`
