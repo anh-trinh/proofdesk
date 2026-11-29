@@ -9,7 +9,7 @@ only the code.
 | Tool | Use |
 | --- | --- |
 | Claude Code (desktop app and CLI) | Planning, writing code and tests, opening issues and pull requests, local review |
-| Claude Opus 5.5 | Main model for planning and implementation |
+| Claude Sonnet 5.5 and Opus 5.5 | Sonnet by default; Opus for named exceptions (see model routing) |
 | `/code-review --comment` | Second review of each pull request, posted as PR comments |
 | `/security-review` | Extra review for changes that touch a trust boundary, such as parsing uploaded XML |
 
@@ -47,8 +47,9 @@ are guidance that the model may judge not to apply.
 ## Rules, subagents and skills
 
 Path-scoped rules load only when Claude Code reads or edits a matching file, which keeps
-`CLAUDE.md` short. Subagents and skills run on a stated model and effort, so the choice of
-model is deliberate rather than whatever the session uses.
+`CLAUDE.md` short. Helper subagents run on Haiku so searches and test runs stay out of the
+main context. Skills use the model and effort of the session. Review uses the built-in
+`/code-review` and `/security-review`.
 
 | Item | Kind | Model and effort | Purpose |
 | --- | --- | --- | --- |
@@ -56,17 +57,20 @@ model is deliberate rather than whatever the session uses.
 | [`infra.md`](../.claude/rules/infra.md) | Rule (`infra/**`) | Session model | IAM scope, grants, cdk-nag reasons, log retention |
 | [`web.md`](../.claude/rules/web.md) | Rule (`apps/web/**`) | Session model | Session-only tenant, server-only SDK, no raw HTML, amounts as strings |
 | [`workflows.md`](../.claude/rules/workflows.md) | Rule (`.github/workflows/**`) | Session model | Least permissions, pinned actions, no script injection |
-| [`code-reviewer`](../.claude/agents/code-reviewer.md) | Subagent, read-only | `sonnet`, `high` | Reviews a diff against `CLAUDE.md`, the design checklist and acceptance criteria |
-| [`security-reviewer`](../.claude/agents/security-reviewer.md) | Subagent, read-only | `opus`, `high` | Reviews trust boundaries against the threat model and OWASP Top 10:2025 |
+| [`Explore`](../.claude/agents/explore.md) | Subagent, read-only | `haiku` | Code search that returns a short answer |
+| [`test-runner`](../.claude/agents/test-runner.md) | Subagent | `haiku`, `low` | Runs `make check` and returns pass or fail with the failing tests |
 | [`docs-helper`](../.claude/agents/docs-helper.md) | Subagent, no Bash | `haiku`, `medium` | Edits `docs/` and `README.md` only |
-| [`/manual-test-guide`](../.claude/skills/manual-test-guide/SKILL.md) | Skill, operator only | `sonnet`, `medium` | Writes the manual test session and records reported results |
-| [`/new-adr`](../.claude/skills/new-adr/SKILL.md) | Skill, operator only | `opus`, `high` | Writes an ADR in MADR 4.0.0 |
+| [`/manual-test-guide`](../.claude/skills/manual-test-guide/SKILL.md) | Skill, operator only | Session model | Writes the manual test session and records reported results |
+| [`/new-adr`](../.claude/skills/new-adr/SKILL.md) | Skill, operator only | Session model | Writes an ADR in MADR 4.0.0 |
 
 ## Model routing
 
-Each kind of task has a model and an effort level, because a stronger model and a higher
-effort use more of the plan. Every plan states the expected pair and warns if the session
-differs; see [model-routing.md](model-routing.md).
+Work runs in three Sonnet tiers (T0 docs and config at `low`, T1 features and fixes at
+`medium`, T2 trust boundaries at `high`), with Opus kept for named exceptions. The reasons and
+the options that were rejected are in
+[ADR-0025](decisions/0025-usage-budget-on-claude-pro.md); the table is in
+[model-routing.md](model-routing.md). Every plan states the expected tier and warns if the
+session differs.
 
 ## Attribution
 

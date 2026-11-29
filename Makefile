@@ -1,17 +1,26 @@
 # Recipes start with ">" instead of a tab, so copy-paste cannot break the file.
 .RECIPEPREFIX = >
 PY = services/proofdesk
+LOGS = .logs
 
 .PHONY: setup test lint fmt check check-fast
+
+# run <step> <command>: log everything to .logs/<step>.log, print one PASS or FAIL line,
+# and on failure print the last 30 lines of the log.
+define run
+@mkdir -p $(LOGS); if ( $(2) ) > $(LOGS)/$(1).log 2>&1; then echo "PASS $(1)"; else echo "FAIL $(1)"; tail -n 30 $(LOGS)/$(1).log; exit 1; fi
+endef
 
 setup:
 > cd $(PY) && uv sync
 
 test:
-> cd $(PY) && uv run pytest
+> $(call run,test,cd $(PY) && uv run pytest)
 
 lint:
-> cd $(PY) && uv run ruff check . && uv run ruff format --check . && uv run mypy src tests
+> $(call run,ruff-check,cd $(PY) && uv run ruff check .)
+> $(call run,ruff-format,cd $(PY) && uv run ruff format --check .)
+> $(call run,mypy,cd $(PY) && uv run mypy src tests)
 
 fmt:
 > cd $(PY) && uv run ruff check --fix . && uv run ruff format .
@@ -21,4 +30,4 @@ check: lint test
 
 # Fast feedback for the Claude Code Stop hook: no coverage gate, stop at the first failure.
 check-fast: lint
-> cd $(PY) && uv run pytest tests/unit --no-cov -x -q
+> $(call run,unit,cd $(PY) && uv run pytest tests/unit --no-cov -x -q)

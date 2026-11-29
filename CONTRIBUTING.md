@@ -62,7 +62,7 @@ Every issue has one `type:*` label. Add `area:*` labels for the parts it touches
 ## Code design checklist
 
 Linters check complexity, argument counts and naming style. These rules need a person:
-reviewers and the `code-reviewer` subagent both use this list.
+reviewers and `/code-review` both use this list.
 
 - A function does one thing, at one level of abstraction.
 - Extract a function only when its name and interface are simpler than its body. There is

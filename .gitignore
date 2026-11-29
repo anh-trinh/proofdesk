@@ -39,3 +39,6 @@ scratch/
 
 # Local operator handbook (Vietnamese notes, not for the public repo)
 .handbook/
+
+# Quiet check output: full logs per step
+.logs/

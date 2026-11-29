@@ -3,19 +3,15 @@ name: manual-test-guide
 description: Write the manual test session for a ProofDesk milestone or feature, then record the results the operator reports.
 disable-model-invocation: true
 argument-hint: "[milestone-or-feature]"
-model: sonnet
-effort: medium
 ---
 
 Write the manual test guide for: $ARGUMENTS
 
 ## Read first
 
-1. If `.handbook/` exists, the handbook part that holds the manual test task for
-   $ARGUMENTS (find it in `.handbook/INDEX.md`).
-2. The user stories and acceptance criteria in `docs/requirements.md` that the milestone or
+1. The user stories and acceptance criteria in `docs/requirements.md` that the milestone or
    feature covers.
-3. The code and tests for those stories, so every step names a real command, screen or field.
+2. The code and tests for those stories, so every step names a real command, screen or field.
 
 ## Write `docs/testing/manual/<name>.md`
 

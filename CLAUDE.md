@@ -6,6 +6,14 @@ Project rules for Claude Code. Read them before every change.
 ProofDesk: document AI with human review. Python 3.13 core in `services/proofdesk`,
 AWS CDK in `infra` (from Milestone 2), TanStack Start web app in `apps/web` (from Milestone 5).
 
+## Folder map
+- `services/proofdesk/src/proofdesk/`: Python package; `tests/unit/` next to it
+- `infra/`: AWS CDK (Milestone 2 on)
+- `apps/web/`: TanStack Start app (Milestone 5 on)
+- `docs/`: architecture, requirements, threat model, `decisions/` (ADRs), `model-routing.md`
+- `.claude/`: path rules in `rules/`, subagents in `agents/`, skills in `skills/`
+- `.github/`: workflows, issue forms, Dependabot config
+
 ## Commands
 - `make setup`: install Python dependencies with uv
 - `make test`: all Python tests with coverage (must stay at or above 90%)
@@ -41,18 +49,10 @@ AWS CDK in `infra` (from Milestone 2), TanStack Start web app in `apps/web` (fro
   approves. Force pushes are denied.
 - Read `.env*` files or anything in `samples/private/`.
 
-## Resume protocol
-
-This section applies only while a `.handbook/` folder exists.
-
-- At the start of every session, and when the operator says "continue" or "tiep tuc",
-  read `.handbook/PROGRESS.md`, then open only the part file that holds the next task.
-- Say which task is next and why, state the model and effort that
-  `docs/model-routing.md` expects (once that file exists), then plan the task in plan mode
-  and wait for approval before changing any file.
-- After the operator confirms the task is done, update `PROGRESS.md`: status, date,
-  link, Current, Next and notes.
-- If `PROGRESS.md` disagrees with the git history or GitHub issues, stop and ask.
+## Compact instructions
+When compacting, keep: the task ID, the acceptance criteria, the files changed, failing checks
+with their last error, and the remaining steps. Drop old command output and the contents of
+files that are already committed.
 
 ## Code review rules
 
