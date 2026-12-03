@@ -125,7 +125,7 @@ overwriting the first decision.
 | Part | Location | Status |
 | --- | --- | --- |
 | Money as exact `Decimal` | `services/proofdesk/src/proofdesk/contracts/money.py` | Implemented |
-| Invoice contract, tax ID checks, totals, XML parser, duplicate key | `services/proofdesk/src/proofdesk/` | Milestone 1, in progress |
+| Invoice contract, tax ID checks, totals, XML parser, duplicate key | `services/proofdesk/src/proofdesk/` | Implemented |
 | Infrastructure (CDK in Python) | `infra/` | Milestone 2 |
 | Web app | `apps/web/` | Milestone 5 |
 
