@@ -13,12 +13,16 @@ LOW_CONFIDENCE = Decimal("0.80")
 _OPTIONAL_FIELDS = frozenset({"due_date"})
 
 
-def _check_field(name: str, field: Extracted[object], optional: bool) -> ValidationIssue | None:
-    if field.value is None:
-        return None if optional else ValidationIssue(IssueCode.MISSING_VALUE, "warning", name)
-    if field.confidence < LOW_CONFIDENCE:
+def _check_optional_field(name: str, field: Extracted[object]) -> ValidationIssue | None:
+    if field.value is not None and field.confidence < LOW_CONFIDENCE:
         return ValidationIssue(IssueCode.LOW_CONFIDENCE, "warning", name)
     return None
+
+
+def _check_required_field(name: str, field: Extracted[object]) -> ValidationIssue | None:
+    if field.value is None:
+        return ValidationIssue(IssueCode.MISSING_VALUE, "warning", name)
+    return _check_optional_field(name, field)
 
 
 def check_confidence(invoice: Invoice) -> list[ValidationIssue]:
@@ -27,8 +31,9 @@ def check_confidence(invoice: Invoice) -> list[ValidationIssue]:
     for name in type(invoice).model_fields:
         value = getattr(invoice, name)
         if isinstance(value, Extracted):
-            found.append(_check_field(name, value, name in _OPTIONAL_FIELDS))
+            check = _check_optional_field if name in _OPTIONAL_FIELDS else _check_required_field
+            found.append(check(name, value))
     for index, line in enumerate(invoice.lines):
         for name in type(line).model_fields:
-            found.append(_check_field(f"lines[{index}].{name}", getattr(line, name), False))
+            found.append(_check_required_field(f"lines[{index}].{name}", getattr(line, name)))
     return [issue for issue in found if issue is not None]
