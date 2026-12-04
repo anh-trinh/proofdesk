@@ -3,7 +3,7 @@
 Project rules for Claude Code. Read them before every change.
 
 ## Project
-ProofDesk: document AI with human review. Python 3.13 core in `services/proofdesk`,
+ProofDesk: document AI with human review. Python 3.14 core in `services/proofdesk`,
 AWS CDK in `infra` (from Milestone 2), TanStack Start web app in `apps/web` (from Milestone 5).
 
 ## Folder map

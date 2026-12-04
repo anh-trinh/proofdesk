@@ -35,7 +35,7 @@ around that gap:
 
 ## Quick start
 
-You need Python 3.13 and [uv](https://docs.astral.sh/uv/).
+You need Python 3.14 and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 make setup   # install dependencies
