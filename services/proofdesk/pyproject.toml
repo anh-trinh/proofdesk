@@ -2,7 +2,7 @@
 name = "proofdesk"
 version = "0.1.0"
 description = "ProofDesk core: contracts, parsing and validation for invoices"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "defusedxml>=0.7.1",
     "pydantic>=2.9",
@@ -24,7 +24,7 @@ build-backend = "uv_build"
 
 [tool.ruff]
 line-length = 100
-target-version = "py313"
+target-version = "py314"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "S", "N", "SIM", "RUF"]  # S = bandit (security)
@@ -37,7 +37,7 @@ known-first-party = ["proofdesk", "tests"]  # so import order is the same before
 
 [tool.mypy]
 strict = true
-python_version = "3.13"
+python_version = "3.14"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
