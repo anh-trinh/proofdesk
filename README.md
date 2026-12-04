@@ -9,7 +9,7 @@ let a reviewer approve it, then export a clean CSV.
 
 ## Status
 
-Milestone 1 (the domain core) is in progress. The pieces below work and are tested. The
+The Milestone 1 domain core is implemented. The pieces marked Done work and are tested. The
 rest is design only.
 
 | Area | State |
@@ -17,9 +17,10 @@ rest is design only.
 | Invoice contract, with exact money (`Decimal`, never `float`) | Done |
 | Tax ID checks: Australian ABN (checksum), Vietnamese MST (format only) | Done |
 | Totals, dates, confidence and duplicate-key rules, and `validate_invoice` | Done |
-| Safe e-invoice XML parser | Next, waiting on the official tag specification |
+| Safe XML parser for a synthetic e-invoice format | Done |
+| Official Vietnamese e-invoice XML format | Not yet |
 | PDF and image reading with Claude on Amazon Bedrock | Roadmap, Milestone 3 |
-| AWS infrastructure, review web app, CSV export | Roadmap, Milestones 2 to 7 |
+| AWS infrastructure, review web app, CSV export | Roadmap, Milestones 2 to 6 |
 
 ## Why
 
@@ -91,7 +92,7 @@ Register, not a real business.
 
 - [Architecture](docs/architecture.md): C4 diagrams, processing flow and what exists today.
 - [Decisions](docs/decisions/): why money is `Decimal`, why MST is checked by format only,
-  why we squash merge. One short record each, in MADR format.
+  how XML is parsed safely, why we squash merge. One short record each, in MADR format.
 - [AI-assisted workflow](docs/ai-workflow.md): how AI tools are used here, and the
   guardrails around them.
 - [Requirements](docs/requirements.md) and [threat model](docs/threat-model.md).
@@ -100,7 +101,7 @@ Register, not a real business.
 
 | Path | Purpose |
 | --- | --- |
-| `services/proofdesk/` | Python package: contracts and validation (parsing and extraction later) |
+| `services/proofdesk/` | Python package: contracts, validation and XML parsing (extraction later) |
 | `apps/web/` | TanStack Start app (Milestone 5) |
 | `infra/` | AWS CDK in Python (Milestone 2) |
 | `docs/` | Architecture, decisions, requirements, threat model |
