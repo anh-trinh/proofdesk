@@ -76,6 +76,9 @@ reviewers and `/code-review` both use this list.
 - Errors are translated at the adapter into domain errors and are never swallowed.
 - One behaviour per test, laid out as arrange, act, assert.
 
+Checked by Ruff: complexity up to 10, up to five parameters, no boolean positional parameters,
+PEP 8 names (N), no bare or silent except (E722, S110).
+
 ## Rules
 
 - No secrets, no real documents, no `float` for money.
