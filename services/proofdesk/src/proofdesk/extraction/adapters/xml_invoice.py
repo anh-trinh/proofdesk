@@ -1,7 +1,7 @@
 """Read a synthetic e-invoice XML file into the invoice contract (ADR-0003).
 
 Parsing uses `defusedxml` with DTDs forbidden, so entity attacks are refused. Every value in
-the file is exact, so every field gets confidence 1.
+the file is exact, so every field gets confidence 1. No AI is used here.
 """
 
 from collections.abc import Callable
