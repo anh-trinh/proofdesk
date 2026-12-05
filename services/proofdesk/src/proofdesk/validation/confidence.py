@@ -2,7 +2,7 @@
 
 from decimal import Decimal
 
-from proofdesk.contracts.invoice import Extracted, Invoice
+from proofdesk.invoices.model import Extracted, Invoice
 from proofdesk.validation.codes import IssueCode
 from proofdesk.validation.issues import ValidationIssue
 

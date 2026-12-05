@@ -3,7 +3,7 @@
 import hashlib
 import re
 
-from proofdesk.contracts.invoice import Invoice
+from proofdesk.invoices.model import Invoice
 
 _NOT_ALPHANUMERIC = re.compile(r"[^0-9a-z]")
 

@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from proofdesk.contracts.invoice import Invoice
+from proofdesk.invoices.model import Invoice
 from proofdesk.validation.abn import is_valid_abn
 from proofdesk.validation.codes import IssueCode
 from proofdesk.validation.confidence import check_confidence

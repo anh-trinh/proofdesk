@@ -12,8 +12,8 @@ from xml.etree.ElementTree import Element
 from defusedxml.common import DefusedXmlException
 from defusedxml.ElementTree import ParseError, fromstring
 
-from proofdesk.contracts.invoice import Extracted, Invoice, LineItem
-from proofdesk.contracts.money import CURRENCY_EXPONENTS, MoneyError, to_money
+from proofdesk.invoices.model import Extracted, Invoice, LineItem
+from proofdesk.invoices.money import CURRENCY_EXPONENTS, MoneyError, to_money
 
 _CERTAIN = Decimal(1)
 
