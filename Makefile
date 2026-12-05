@@ -21,6 +21,7 @@ lint:
 > $(call run,ruff-check,cd $(PY) && uv run ruff check .)
 > $(call run,ruff-format,cd $(PY) && uv run ruff format --check .)
 > $(call run,mypy,cd $(PY) && uv run mypy src tests)
+> $(call run,lint-imports,cd $(PY) && uv run lint-imports)
 
 fmt:
 > cd $(PY) && uv run ruff check --fix . && uv run ruff format .
