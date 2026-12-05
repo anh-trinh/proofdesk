@@ -6,7 +6,7 @@ paths:
 
 # Python rules
 
-- Money is `Decimal`, built with `proofdesk.contracts.money.to_money`. Never `float` (ADR-0007).
+- Money is `Decimal`, built with `proofdesk.invoices.money.to_money`. Never `float` (ADR-0007).
 - Parse XML only with `defusedxml`.
 - Log IDs and codes only. Never log extracted values or personal data.
 - When re-raising inside `except`, chain the cause: `raise DomainError(...) from exc`.

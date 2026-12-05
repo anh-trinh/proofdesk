@@ -120,12 +120,28 @@ Every transition is a DynamoDB write with a `ConditionExpression` on the current
 two reviewers approve the same document, the second one receives a conflict instead of
 overwriting the first decision.
 
+## Code structure
+
+The Python package is organised by business capability
+([ADR-0024](decisions/0024-capability-folders-and-the-dependency-rule.md)):
+
+```text
+proofdesk/
+  invoices/        the invoice model, money and validation rules
+  extraction/      reading a document into an invoice
+    adapters/      code that depends on a third-party library
+```
+
+Domain code does not import cloud SDKs, Powertools or `defusedxml`; only adapters do.
+Adapters depend on the domain, never the other way round.
+
 ## What exists today
 
 | Part | Location | Status |
 | --- | --- | --- |
-| Money as exact `Decimal` | `services/proofdesk/src/proofdesk/contracts/money.py` | Implemented |
-| Invoice contract, tax ID checks, totals, XML parser, duplicate key | `services/proofdesk/src/proofdesk/` | Implemented |
+| Money as exact `Decimal` | `services/proofdesk/src/proofdesk/invoices/money.py` | Implemented |
+| Invoice contract, tax ID checks, totals, duplicate key | `services/proofdesk/src/proofdesk/invoices/` | Implemented |
+| XML parser | `services/proofdesk/src/proofdesk/extraction/adapters/` | Implemented |
 | Infrastructure (CDK in Python) | `infra/` | Milestone 2 |
 | Web app | `apps/web/` | Milestone 5 |
 
