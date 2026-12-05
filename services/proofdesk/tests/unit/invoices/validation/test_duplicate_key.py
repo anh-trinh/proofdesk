@@ -2,7 +2,7 @@
 
 from datetime import date
 
-from proofdesk.validation.dedup import duplicate_key
+from proofdesk.invoices.validation.dedup import duplicate_key
 from tests.factories import ex, make_invoice
 
 

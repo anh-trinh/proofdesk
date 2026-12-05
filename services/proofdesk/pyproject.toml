@@ -1,7 +1,7 @@
 [project]
 name = "proofdesk"
 version = "0.1.0"
-description = "ProofDesk core: contracts, parsing and validation for invoices"
+description = "ProofDesk core: invoice model, validation and extraction"
 requires-python = ">=3.14"
 dependencies = [
     "defusedxml>=0.7.1",

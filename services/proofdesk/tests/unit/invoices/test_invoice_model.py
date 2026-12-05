@@ -4,7 +4,7 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from proofdesk.contracts.invoice import Extracted, Invoice, Number
+from proofdesk.invoices.model import Extracted, Invoice, Number
 from tests.factories import make_invoice
 
 

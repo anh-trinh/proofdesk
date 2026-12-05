@@ -1,7 +1,7 @@
 from hypothesis import given
 from hypothesis import strategies as st
 
-from proofdesk.validation.abn import is_valid_abn
+from proofdesk.invoices.validation.abn import is_valid_abn
 
 _WEIGHTS = (10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19)
 

@@ -2,7 +2,7 @@ from decimal import Decimal, localcontext
 
 import pytest
 
-from proofdesk.contracts.money import MoneyError, to_money
+from proofdesk.invoices.money import MoneyError, to_money
 
 
 def test_decimal_strings_add_up_exactly() -> None:

@@ -2,9 +2,9 @@
 
 from decimal import Decimal
 
-from proofdesk.contracts.invoice import Extracted, Invoice
-from proofdesk.validation.codes import IssueCode
-from proofdesk.validation.issues import ValidationIssue
+from proofdesk.invoices.model import Extracted, Invoice
+from proofdesk.invoices.validation.codes import IssueCode
+from proofdesk.invoices.validation.issues import ValidationIssue
 
 # Below this the reviewer is asked to check the field.
 LOW_CONFIDENCE = Decimal("0.80")

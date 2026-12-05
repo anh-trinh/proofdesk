@@ -2,8 +2,8 @@
 
 from datetime import date
 
-from proofdesk.validation.dates import check_dates
-from proofdesk.validation.issues import ValidationIssue
+from proofdesk.invoices.validation.dates import check_dates
+from proofdesk.invoices.validation.issues import ValidationIssue
 from tests.factories import ex, make_invoice
 
 TODAY = date(2026, 11, 21)

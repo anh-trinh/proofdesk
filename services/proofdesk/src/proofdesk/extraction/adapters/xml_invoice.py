@@ -1,7 +1,7 @@
 """Read a synthetic e-invoice XML file into the invoice contract (ADR-0003).
 
 Parsing uses `defusedxml` with DTDs forbidden, so entity attacks are refused. Every value in
-the file is exact, so every field gets confidence 1.
+the file is exact, so every field gets confidence 1. No AI is used here.
 """
 
 from collections.abc import Callable
@@ -12,8 +12,8 @@ from xml.etree.ElementTree import Element
 from defusedxml.common import DefusedXmlException
 from defusedxml.ElementTree import ParseError, fromstring
 
-from proofdesk.contracts.invoice import Extracted, Invoice, LineItem
-from proofdesk.contracts.money import CURRENCY_EXPONENTS, MoneyError, to_money
+from proofdesk.invoices.model import Extracted, Invoice, LineItem
+from proofdesk.invoices.money import CURRENCY_EXPONENTS, MoneyError, to_money
 
 _CERTAIN = Decimal(1)
 

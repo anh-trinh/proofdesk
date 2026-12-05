@@ -4,7 +4,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from proofdesk.contracts.invoice import Extracted, Invoice, LineItem
+from proofdesk.invoices.model import Extracted, Invoice, LineItem
 
 ONE = Decimal("1")
 

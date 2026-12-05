@@ -2,7 +2,7 @@ import dataclasses
 
 import pytest
 
-from proofdesk.validation.issues import ValidationIssue
+from proofdesk.invoices.validation.issues import ValidationIssue
 
 
 def test_an_issue_is_a_code_a_severity_and_the_field_it_is_about() -> None:

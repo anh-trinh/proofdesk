@@ -1,6 +1,6 @@
 import pytest
 
-from proofdesk.validation.mst import is_valid_mst
+from proofdesk.invoices.validation.mst import is_valid_mst
 
 
 @pytest.mark.parametrize("mst", ["0100109106", "0312345678-001"], ids=["company", "branch"])

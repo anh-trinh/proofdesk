@@ -2,9 +2,9 @@
 
 from datetime import date
 
-from proofdesk.contracts.invoice import Invoice
-from proofdesk.validation.codes import IssueCode
-from proofdesk.validation.issues import ValidationIssue
+from proofdesk.invoices.model import Invoice
+from proofdesk.invoices.validation.codes import IssueCode
+from proofdesk.invoices.validation.issues import ValidationIssue
 
 
 def _warning(code: IssueCode, field: str) -> ValidationIssue:

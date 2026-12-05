@@ -3,8 +3,8 @@
 from datetime import date
 from decimal import Decimal
 
-from proofdesk.validation import IssueCode, validate_invoice
-from proofdesk.validation.issues import ValidationIssue
+from proofdesk.invoices.validation import IssueCode, validate_invoice
+from proofdesk.invoices.validation.issues import ValidationIssue
 from tests.factories import ex, make_invoice
 
 TODAY = date(2026, 11, 22)

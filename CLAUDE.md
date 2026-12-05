@@ -20,7 +20,7 @@ AWS CDK in `infra` (from Milestone 2), TanStack Start web app in `apps/web` (fro
 - `make lint`: ruff check, ruff format --check, mypy --strict
 - `make check`: lint and test, the same gate as CI. Run it before every push.
 - `make check-fast`: lint and unit tests without coverage, used by the Stop hook
-- One test file: `cd services/proofdesk && uv run pytest tests/unit/test_money.py --no-cov`
+- One test file: `cd services/proofdesk && uv run pytest tests/unit/invoices/test_money.py --no-cov`
 
 ## How we work
 - Plan first. Propose the plan and wait for approval before editing files.
@@ -34,7 +34,7 @@ AWS CDK in `infra` (from Milestone 2), TanStack Start web app in `apps/web` (fro
   first, and any other clean-up becomes an issue.
 
 ## Hard rules
-- Never use `float` for money. Use `Decimal` and `proofdesk.contracts.money.to_money` (ADR-0007, `docs/decisions/`).
+- Never use `float` for money. Use `Decimal` and `proofdesk.invoices.money.to_money` (ADR-0007, `docs/decisions/`).
 - Parse XML only with `defusedxml` (ADR-0003, written with the XML parser in Milestone 1).
 - No `*` in IAM actions or resources.
 - `tenantId` comes from the verified session only, never from the request.

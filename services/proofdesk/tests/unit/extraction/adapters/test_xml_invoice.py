@@ -5,7 +5,7 @@ from decimal import Decimal
 
 import pytest
 
-from proofdesk.parsing import XmlParseError, parse_invoice_xml
+from proofdesk.extraction.adapters.xml_invoice import XmlParseError, parse_invoice_xml
 
 VALID = """<?xml version="1.0" encoding="UTF-8"?>
 <Invoice currency="AUD">

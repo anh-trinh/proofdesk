@@ -48,8 +48,8 @@ make check   # lint, type check and tests with coverage (the CI gate)
 from datetime import date
 from decimal import Decimal
 
-from proofdesk.contracts.invoice import Extracted, Invoice, LineItem
-from proofdesk.validation import validate_invoice
+from proofdesk.invoices.model import Extracted, Invoice, LineItem
+from proofdesk.invoices.validation import validate_invoice
 
 
 def read(value, confidence="0.95"):
@@ -101,7 +101,7 @@ Register, not a real business.
 
 | Path | Purpose |
 | --- | --- |
-| `services/proofdesk/` | Python package: contracts, validation and XML parsing (extraction later) |
+| `services/proofdesk/` | Python package: invoices (model, money, validation) and extraction (XML so far) |
 | `apps/web/` | TanStack Start app (Milestone 5) |
 | `infra/` | AWS CDK in Python (Milestone 2) |
 | `docs/` | Architecture, decisions, requirements, threat model |

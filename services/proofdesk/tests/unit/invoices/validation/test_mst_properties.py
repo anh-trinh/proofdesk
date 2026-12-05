@@ -1,7 +1,7 @@
 from hypothesis import given
 from hypothesis import strategies as st
 
-from proofdesk.validation.mst import is_valid_mst
+from proofdesk.invoices.validation.mst import is_valid_mst
 
 
 @given(st.from_regex(r"[0-9]{10}(-[0-9]{3})?", fullmatch=True))
