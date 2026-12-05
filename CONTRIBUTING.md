@@ -79,6 +79,11 @@ reviewers and `/code-review` both use this list.
 Checked by Ruff: complexity up to 10, up to five parameters, no boolean positional parameters,
 PEP 8 names (N), no bare or silent except (E722, S110).
 
+Checked by import-linter: domain code imports no SDK, Powertools or XML library; production
+code imports no test library; no import cycles. The contracts in
+`services/proofdesk/pyproject.toml` list the domain modules and forbidden packages by name, so
+a new capability or SDK is added there.
+
 ## Rules
 
 - No secrets, no real documents, no `float` for money.
