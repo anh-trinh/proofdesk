@@ -13,7 +13,7 @@ LOW_CONFIDENCE = Decimal("0.80")
 _OPTIONAL_FIELDS = frozenset({"due_date"})
 
 
-def _check_optional_field(name: str, field: Extracted[object]) -> ValidationIssue | None:
+def _check_low_confidence(name: str, field: Extracted[object]) -> ValidationIssue | None:
     if field.value is not None and field.confidence < LOW_CONFIDENCE:
         return ValidationIssue(IssueCode.LOW_CONFIDENCE, "warning", name)
     return None
@@ -22,7 +22,7 @@ def _check_optional_field(name: str, field: Extracted[object]) -> ValidationIssu
 def _check_required_field(name: str, field: Extracted[object]) -> ValidationIssue | None:
     if field.value is None:
         return ValidationIssue(IssueCode.MISSING_VALUE, "warning", name)
-    return _check_optional_field(name, field)
+    return _check_low_confidence(name, field)
 
 
 def check_confidence(invoice: Invoice) -> list[ValidationIssue]:
@@ -31,7 +31,7 @@ def check_confidence(invoice: Invoice) -> list[ValidationIssue]:
     for name in type(invoice).model_fields:
         value = getattr(invoice, name)
         if isinstance(value, Extracted):
-            check = _check_optional_field if name in _OPTIONAL_FIELDS else _check_required_field
+            check = _check_low_confidence if name in _OPTIONAL_FIELDS else _check_required_field
             found.append(check(name, value))
     for index, line in enumerate(invoice.lines):
         for name in type(line).model_fields:
