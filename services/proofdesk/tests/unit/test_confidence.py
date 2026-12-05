@@ -2,8 +2,8 @@
 
 from decimal import Decimal
 
-from proofdesk.validation.confidence import LOW_CONFIDENCE, check_confidence
-from proofdesk.validation.issues import ValidationIssue
+from proofdesk.invoices.validation.confidence import LOW_CONFIDENCE, check_confidence
+from proofdesk.invoices.validation.issues import ValidationIssue
 from tests.factories import ex, make_invoice, make_line
 
 

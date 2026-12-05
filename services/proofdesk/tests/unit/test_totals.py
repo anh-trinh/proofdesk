@@ -4,8 +4,8 @@ from decimal import Decimal
 
 import pytest
 
-from proofdesk.validation.issues import ValidationIssue
-from proofdesk.validation.totals import check_totals
+from proofdesk.invoices.validation.issues import ValidationIssue
+from proofdesk.invoices.validation.totals import check_totals
 from tests.factories import ex, make_invoice, make_line
 
 

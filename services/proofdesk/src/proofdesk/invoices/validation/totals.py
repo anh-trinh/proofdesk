@@ -4,8 +4,8 @@ from decimal import Decimal
 
 from proofdesk.invoices.model import Invoice
 from proofdesk.invoices.money import CURRENCY_EXPONENTS, to_money
-from proofdesk.validation.codes import IssueCode
-from proofdesk.validation.issues import ValidationIssue
+from proofdesk.invoices.validation.codes import IssueCode
+from proofdesk.invoices.validation.issues import ValidationIssue
 
 
 def _error(code: IssueCode, field: str) -> ValidationIssue:

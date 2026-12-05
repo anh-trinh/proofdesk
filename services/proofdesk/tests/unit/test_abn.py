@@ -1,6 +1,6 @@
 import pytest
 
-from proofdesk.validation.abn import is_valid_abn
+from proofdesk.invoices.validation.abn import is_valid_abn
 
 # Both numbers are worked examples published by the Australian Business Register.
 REGISTER_EXAMPLES = ["51 824 753 556", "53 004 085 616"]
