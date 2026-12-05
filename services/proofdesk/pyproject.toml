@@ -27,7 +27,14 @@ line-length = 100
 target-version = "py314"
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP", "S", "N", "SIM", "RUF"]  # S = bandit (security)
+select = ["E", "F", "I", "B", "UP", "S", "N", "SIM", "RUF", "C90", "PLR0913", "FBT"]  # S = bandit (security)
+
+# Both limits equal Ruff's defaults; they are set here because the code design rules name them.
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 5
 
 [tool.ruff.lint.isort]
 known-first-party = ["proofdesk", "tests"]  # so import order is the same before and after a module exists
