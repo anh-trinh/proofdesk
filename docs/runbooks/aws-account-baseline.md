@@ -51,8 +51,9 @@ profile with `aws configure sso`.
 ### 2. The management profile points at the management account
 
 ```bash
-test "$(aws sts get-caller-identity --profile proofdesk-mgmt --query Account --output text)" = \
-  "$(aws organizations describe-organization --profile proofdesk-mgmt --query Organization.MasterAccountId --output text)" \
+MGMT="$(aws sts get-caller-identity --profile proofdesk-mgmt --query Account --output text)" \
+  && ORG="$(aws organizations describe-organization --profile proofdesk-mgmt --query Organization.MasterAccountId --output text)" \
+  && test -n "$MGMT" && test "$MGMT" = "$ORG" \
   && echo "management account" || echo "NOT the management account"
 ```
 
