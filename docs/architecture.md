@@ -93,7 +93,7 @@ written yet.
 | `CloudFront` | Amazon CloudFront | Only public entry to the app: security headers, static assets, the secret origin header to `web` | ADR-0005 (Task 2.2) | 5 |
 | `assets` | S3 | Static files of the web app, read through CloudFront | ADR-0005 (Task 2.2) | 5 |
 | `web` | TanStack Start on Lambda, Node.js 24 | BFF: session, CSRF, server functions. Invokes `api` and reads its own SSM parameters. No S3, DynamoDB or Bedrock access | [ADR-0001](decisions/0001-bff-invokes-python-lambda.md), ADR-0016 and ADR-0020 (Task 2.2) | 5, 6 |
-| `api` | Python 3.14 Lambda | Actions and authorisation. Reads and writes `proofdesk`; `PutItem` with `attribute_not_exists` on `audit`; presigns under `tenant/{tenantId}/` and `exports/`; writes the CSV under `exports/`; deletes originals under `tenant/{tenantId}/` on export and on "Delete now" | [ADR-0001](decisions/0001-bff-invokes-python-lambda.md), [ADR-0017](decisions/0017-python-314-for-business-logic.md) | 2, 5, 6 |
+| `api` | Python 3.14 Lambda | Actions and authorisation. Reads and writes `proofdesk`; `PutItem` with `attribute_not_exists` on `audit`; presigns under `tenant/{tenantId}/` and `exports/{tenantId}/`; writes the CSV under `exports/{tenantId}/`; deletes originals under `tenant/{tenantId}/` on export and on "Delete now" | [ADR-0001](decisions/0001-bff-invokes-python-lambda.md), [ADR-0017](decisions/0017-python-314-for-business-logic.md) | 2, 5, 6 |
 | `processor` | Python 3.14 Lambda | Reads `tenant/*`; writes `proofdesk` and `idempotency`; `PutItem` with `attribute_not_exists` on `audit` to record an expiry; deletes originals on expiry handling; invokes one inference profile and its foundation models | [ADR-0003](decisions/0003-parse-xml-with-defusedxml.md), [ADR-0017](decisions/0017-python-314-for-business-logic.md), ADR-0021 (Task 2.2) | 2, 3 |
 | `uploads` | S3 | Block Public Access, TLS only, SSE-S3, lifecycle 7 days on `tenant/` and 1 day on `exports/`, no versioning | ADR-0019 (Task 2.2) | 2 |
 | `ingest`, `ingest-dlq` | SQS | Server-side encryption, `maxReceiveCount` 3, visibility timeout at least 6 times the function timeout | ADR-0019 (Task 2.2) | 2 |
@@ -141,7 +141,7 @@ sequenceDiagram
     A->>H: audit event
     R->>W: export
     W->>A: export approved documents
-    A->>S: write the CSV under exports/
+    A->>S: write the CSV under exports/{tenantId}/
     A->>D: EXPORTED
     A->>S: delete the originals, only after the CSV is written
     A->>H: deletion recorded without content
