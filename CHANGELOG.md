@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/anh-trinh/proofdesk/compare/v0.1.0...v0.2.0) (2026-12-07)
+
+
+### Added
+
+* **infra:** add GitHub OIDC deploy roles ([#107](https://github.com/anh-trinh/proofdesk/issues/107)) ([287166c](https://github.com/anh-trinh/proofdesk/commit/287166c9762edc18cc92b0d39160356a6b9f664a)), closes [#106](https://github.com/anh-trinh/proofdesk/issues/106)
+
+
+### Fixed
+
+* **infra:** trust the immutable GitHub OIDC subject ([#110](https://github.com/anh-trinh/proofdesk/issues/110)) ([3e11cbd](https://github.com/anh-trinh/proofdesk/commit/3e11cbd3063c9a5bfedc055d8b4101e9224a22ed)), closes [#109](https://github.com/anh-trinh/proofdesk/issues/109)
+
 ## 0.1.0 (2026-12-04)
 
 
