@@ -22,52 +22,82 @@ milestone builds it. The page is updated in the same pull request that changes t
 
 ```mermaid
 flowchart LR
-    reviewer["Reviewer<br/>(accountant or bookkeeper)"]
-    proofdesk["ProofDesk<br/>reads invoices, validates them,<br/>and records the human decision"]
-    bedrock["Amazon Bedrock<br/>(Claude)"]
-    cognito["Amazon Cognito<br/>(sign-in)"]
+    reviewer["Reviewer<br/>(accountant or sole trader)"]
+    chief["Chief accountant<br/>(reads history, exports)"]
+    admin["Tenant admin<br/>(invites users)"]
+    proofdesk["ProofDesk<br/>reads invoices, validates them,<br/>records the human decision"]
+    bedrock["Amazon Bedrock<br/>Claude Haiku 5.5, au. profile"]
+    cognito["Amazon Cognito<br/>sign-in, MFA"]
+    software["Accounting software<br/>(imports the CSV, outside the system)"]
 
-    reviewer -- "uploads documents, reviews and approves" --> proofdesk
+    reviewer -- "uploads, reviews, approves" --> proofdesk
+    chief -- "audits and exports" --> proofdesk
+    admin -- "manages users" --> proofdesk
     proofdesk -- "PDF and images only" --> bedrock
-    reviewer -- "signs in (OIDC with PKCE)" --> cognito
-    proofdesk -- "verifies the session" --> cognito
+    proofdesk -- "OIDC with PKCE" --> cognito
+    proofdesk -- "CSV file" --> software
 ```
 
 E-invoice XML never reaches the model. It is read by deterministic code, which is exact,
-free, and keeps the data inside the account (ADR-0003, Milestone 1).
+free, and keeps the data inside the account
+([ADR-0003](decisions/0003-parse-xml-with-defusedxml.md)).
 
 ## Containers
 
 ```mermaid
 flowchart TB
     browser["Browser"]
-    cf["CloudFront"]
-    web["web<br/>TanStack Start on Lambda (Node.js 24)"]
-    api["api<br/>Python 3.14 Lambda"]
-    uploads[("uploads<br/>S3, deleted after 7 days")]
-    ingest["ingest<br/>SQS, DLQ after 3 attempts"]
-    processor["processor<br/>Python 3.14 Lambda"]
-    table[("proofdesk<br/>DynamoDB single table")]
-    audit[("audit<br/>DynamoDB, append only")]
-    bedrock["Amazon Bedrock"]
+    cf["CloudFront<br/>security headers, static assets"]
+    assets[("assets<br/>S3, static files")]
+    web["web<br/>TanStack Start on Lambda (Node.js 24)<br/>BFF: session, CSRF, server functions"]
+    api["api<br/>Python 3.14 Lambda<br/>actions, authorisation, presigned URLs"]
+    uploads[("uploads<br/>S3: tenant/ 7 days, exports/ 1 day")]
+    ingest["ingest<br/>SQS, DLQ after 3 receives"]
+    processor["processor<br/>Python 3.14 Lambda<br/>sniff, parse or extract, validate"]
+    table[("proofdesk<br/>DynamoDB single table, PITR")]
+    audit[("audit<br/>DynamoDB, PutItem only, PITR")]
+    idem[("idempotency<br/>DynamoDB, TTL")]
+    bedrock["Amazon Bedrock<br/>au.anthropic.claude-haiku-5-5"]
+    cognito["Cognito user pool"]
+    ssm["SSM Parameter Store<br/>SecureString"]
+    alarms["CloudWatch alarms<br/>SNS email"]
 
-    browser --> cf --> web
-    web -- "lambda:InvokeFunction" --> api
-    browser -- "presigned POST, max 10 MB" --> uploads
-    uploads -- "object created" --> ingest --> processor
-    processor --> table
-    processor -- "PDF and images" --> bedrock
-    api --> table
+    browser -- "HTTPS" --> cf
+    cf -- "HTTPS" --> assets
+    cf -- "HTTPS, secret origin header" --> web
+    web -- "HTTPS, OIDC code flow with PKCE" --> cognito
+    web -- "AWS API, lambda:InvokeFunction" --> api
+    web -- "AWS API, own parameters" --> ssm
+    browser -- "HTTPS, presigned POST (max 10 MB) and GET" --> uploads
+    uploads -- "object created, lifecycle expired" --> ingest
+    ingest -- "event source mapping" --> processor
+    processor -- "AWS API, read originals" --> uploads
+    processor -- "AWS API" --> idem
+    processor -- "AWS API" --> table
+    processor -- "PutItem only" --> audit
+    processor -- "AWS API, PDF and images" --> bedrock
+    api -- "AWS API" --> table
     api -- "PutItem only" --> audit
+    api -- "AWS API, write exports, delete originals" --> uploads
+    ingest -. "DLQ depth" .-> alarms
 ```
 
-| Container | Can do only this | Milestone |
-| --- | --- | --- |
-| `web` | Invoke the `api` function and read its own SSM parameters. No S3, DynamoDB or Bedrock access, so a compromised front end can do only what `api` allows | 5 |
-| `api` | Read and write the `proofdesk` table, `PutItem` on `audit`, issue presigned URLs under `tenant/*` and `exports/*` | 2, 6 |
-| `processor` | Read objects under `tenant/*`, write the `proofdesk` and idempotency tables, invoke one chosen Bedrock model | 2, 3 |
-| `uploads` | Block Public Access on, TLS only, lifecycle deletion after 7 days, no versioning | 2 |
-| `ingest`, `ingest-dlq` | Encrypted queues, `maxReceiveCount` 3, alarm on any DLQ message | 2, 7 |
+Each container may do only what this table says. "(Task 2.2)" marks an ADR that is not
+written yet.
+
+| Container | Technology | Responsibility, and the only things it may do | ADR | Milestone |
+| --- | --- | --- | --- | --- |
+| `CloudFront` | Amazon CloudFront | Only public entry to the app: security headers, static assets, the secret origin header to `web` | ADR-0005 (Task 2.2) | 5 |
+| `assets` | S3 | Static files of the web app, read through CloudFront | ADR-0005 (Task 2.2) | 5 |
+| `web` | TanStack Start on Lambda, Node.js 24 | BFF: session, CSRF, server functions. Invokes `api` and reads its own SSM parameters. No S3, DynamoDB or Bedrock access | [ADR-0001](decisions/0001-bff-invokes-python-lambda.md), ADR-0016 and ADR-0020 (Task 2.2) | 5, 6 |
+| `api` | Python 3.14 Lambda | Actions and authorisation. Reads and writes `proofdesk`; `PutItem` with `attribute_not_exists` on `audit`; presigns under `tenant/{tenantId}/` and `exports/`; writes the CSV under `exports/`; deletes originals under `tenant/{tenantId}/` on export and on "Delete now" | [ADR-0001](decisions/0001-bff-invokes-python-lambda.md), [ADR-0017](decisions/0017-python-314-for-business-logic.md) | 2, 5, 6 |
+| `processor` | Python 3.14 Lambda | Reads `tenant/*`; writes `proofdesk` and `idempotency`; `PutItem` with `attribute_not_exists` on `audit` to record an expiry; deletes originals on expiry handling; invokes one inference profile and its foundation models | [ADR-0003](decisions/0003-parse-xml-with-defusedxml.md), [ADR-0017](decisions/0017-python-314-for-business-logic.md), ADR-0021 (Task 2.2) | 2, 3 |
+| `uploads` | S3 | Block Public Access, TLS only, SSE-S3, lifecycle 7 days on `tenant/` and 1 day on `exports/`, no versioning | ADR-0019 (Task 2.2) | 2 |
+| `ingest`, `ingest-dlq` | SQS | Server-side encryption, `maxReceiveCount` 3, visibility timeout at least 6 times the function timeout | ADR-0019 (Task 2.2) | 2 |
+| `proofdesk` | DynamoDB, on-demand | Documents and duplicate keys in a single table, point-in-time recovery | ADR-0018 (Task 2.2) | 2 |
+| `audit` | DynamoDB, on-demand | Append-only history, point-in-time recovery | ADR-0018 (Task 2.2) | 2, 6 |
+| `idempotency` | DynamoDB, on-demand | One result per document when SQS redelivers; items expire by TTL | ADR-0018 (Task 2.2) | 2 |
+| `SSM Parameter Store` | SecureString parameters | The secret origin header and the settings of `web` | ADR-0005 (Task 2.2) | 5 |
 
 ## Main flow: one document
 
