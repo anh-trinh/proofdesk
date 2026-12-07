@@ -98,7 +98,7 @@ written yet.
 | `uploads` | S3 | Block Public Access, TLS only, SSE-S3, lifecycle 7 days on `tenant/` and 1 day on `exports/`, no versioning | ADR-0019 (Task 2.2) | 2 |
 | `ingest`, `ingest-dlq` | SQS | Server-side encryption, `maxReceiveCount` 3, visibility timeout at least 6 times the function timeout | ADR-0019 (Task 2.2) | 2 |
 | `proofdesk` | DynamoDB, on-demand | Documents and duplicate keys in a single table, point-in-time recovery | ADR-0018 (Task 2.2) | 2 |
-| `audit` | DynamoDB, on-demand | Append-only history, point-in-time recovery | ADR-0018 (Task 2.2) | 2, 6 |
+| `audit` | DynamoDB, on-demand | History, point-in-time recovery. IAM allows no `UpdateItem` or `DeleteItem`, but `PutItem` replaces an item with the same key: writers must send `attribute_not_exists`, and IAM cannot force it | ADR-0018 (Task 2.2) | 2, 6 |
 | `idempotency` | DynamoDB, on-demand | One result per document when SQS redelivers; items expire by TTL | ADR-0018 (Task 2.2) | 2 |
 | `SSM Parameter Store` | SecureString parameters | The secret origin header and the settings of `web` | ADR-0005 (Task 2.2) | 5 |
 
