@@ -138,7 +138,7 @@ sequenceDiagram
     W->>A: saveReview
     A->>A: validate again
     A->>D: APPROVED if the status is still NEEDS_REVIEW
-    A->>H: audit event
+    A->>H: audit event, in the same transaction
     R->>W: export
     W->>A: export approved documents
     A->>S: write the CSV under exports/{tenantId}/
