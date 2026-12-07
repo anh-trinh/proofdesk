@@ -72,7 +72,7 @@ flowchart TB
     web -- "AWS API, lambda:InvokeFunction" --> api
     web -- "AWS API, own parameters" --> ssm
     browser -- "HTTPS, presigned POST (max 10 MB) and GET" --> uploads
-    uploads -- "object created, lifecycle expired" --> ingest
+    uploads -- "tenant/ only: object created, lifecycle expired" --> ingest
     ingest -- "event source mapping" --> processor
     processor -- "AWS API, read originals" --> uploads
     processor -- "AWS API" --> idem
