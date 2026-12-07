@@ -54,7 +54,9 @@ environment requires the maintainer's review and accepts only `v*` tags.
   in GitHub settings, outside the repository. The operator creates them after deploying the
   stack.
 * Bad, because the OIDC stack is deployed once by hand from the operator's machine: the
-  pipeline cannot create the roles it uses.
+  pipeline cannot create the roles it uses. It could still change them, because the CDK
+  bootstrap execution role has administrator rights, so deploy workflows name their stacks
+  and never deploy `ProofdeskGithubOidcStack`.
 
 ### Confirmation
 
