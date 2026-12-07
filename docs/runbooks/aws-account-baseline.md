@@ -8,11 +8,11 @@ cost or privacy alert looks wrong.
 
 | Item | Expected | Why |
 |---|---|---|
-| Two monthly cost budgets | `Max 5 USD` and `Max 10 USD`, each alerting at 80% actual and 100% forecast | NFR-03: infrastructure under 5 USD a month, alerts at 5 and 10 USD |
+| Two monthly cost budgets | `Max 5 USD` and `Max 10 USD`, each alerting at 80% actual and 100% forecast | NFR-05: at most 10 USD a month, target 5 USD, alerts at 5 and 10 USD |
 | Cost anomaly detection | One `SERVICE` monitor with a daily subscription that has a subscriber | Catches a cost spike that a monthly budget reports too late |
-| SSO-only access | Sessions come from IAM Identity Center; the workload account has no IAM users and no root access keys | NFR-05: no long-lived keys that could leak into the repository or a laptop |
-| Bedrock model invocation logging off | No `loggingConfig` in the workload account | NFR-06: prompts and replies contain invoice data, which must not be stored in logs |
-| Claude Haiku 5.5 quota | Cross-region tokens per minute above 0 in `ap-southeast-2` | Milestone 3 extraction calls Haiku 5.5 through the `au.` profile, so data stays in Australia (NFR-06) |
+| SSO-only access | Sessions come from IAM Identity Center; the workload account has no IAM users and no root access keys | NFR-06: no long-lived keys that could leak into the repository or a laptop |
+| Bedrock model invocation logging off | No `loggingConfig` in the workload account | NFR-07: prompts and replies contain invoice data, which must not be stored in logs |
+| Claude Haiku 5.5 quota | Cross-region tokens per minute above 0 in `ap-southeast-2` | Milestone 3 extraction calls Haiku 5.5 through the `au.` profile, so data stays in Australia (NFR-07) |
 
 ## Before you start
 
