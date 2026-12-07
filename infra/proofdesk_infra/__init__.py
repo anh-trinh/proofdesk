@@ -5,7 +5,9 @@ from typing import Any
 from aws_cdk import Stack
 from constructs import Construct
 
-__all__ = ["ProofdeskFoundationStack"]
+from proofdesk_infra.github_oidc import ProofdeskGithubOidcStack
+
+__all__ = ["ProofdeskFoundationStack", "ProofdeskGithubOidcStack"]
 
 
 class ProofdeskFoundationStack(Stack):
