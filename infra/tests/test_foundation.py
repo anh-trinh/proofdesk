@@ -24,3 +24,8 @@ def test_cdk_nag_reports_no_unsuppressed_error() -> None:
     report = AwsSolutionsChecks(app).validate_scope(stack)
 
     assert report.success, [violation.rule_name for violation in report.violations]
+
+
+def test_rejects_an_unknown_stage() -> None:
+    with pytest.raises(ValueError, match="Unknown stage"):
+        ProofdeskFoundationStack(App(), "Foundation", stage="prd")
