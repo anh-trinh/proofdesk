@@ -2,6 +2,7 @@
 
 import copy
 import json
+from collections.abc import Mapping
 from typing import Any
 
 import pytest
@@ -45,7 +46,7 @@ def render(value: Any) -> Any:
     return value
 
 
-def all_statements(template: dict[str, Any]) -> list[dict[str, Any]]:
+def all_statements(template: Mapping[str, Any]) -> list[dict[str, Any]]:
     found: list[dict[str, Any]] = []
 
     def walk(node: Any) -> None:
