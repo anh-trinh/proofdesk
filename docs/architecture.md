@@ -165,6 +165,16 @@ never from data the browser sends.
    `NEEDS_REVIEW`, or `DUPLICATE` when the key already exists.
 7. Review and export work as for XML.
 
+### Failure
+
+1. A corrupt file becomes `FAILED` at once.
+2. Any other error returns the message to `ingest` for another attempt.
+3. When the third attempt also fails (`ApproximateReceiveCount` is 3), `processor` writes `FAILED`
+   and still raises, so the message moves to `ingest-dlq` and the alarm fires.
+
+Two gaps are open until Milestone 2: a timeout or a crash on the third attempt leaves the
+document in `PROCESSING`, and an `UPLOADING` document whose file never arrives gets no event.
+
 ### Expiry
 
 1. The S3 lifecycle rule deletes an original under `tenant/` after 7 days.
@@ -181,7 +191,7 @@ stateDiagram-v2
     UPLOADING --> PROCESSING: processor receives the message
     PROCESSING --> NEEDS_REVIEW: extraction done, even with validation issues
     PROCESSING --> DUPLICATE: duplicate key already exists
-    PROCESSING --> FAILED: retries exhausted or file corrupt
+    PROCESSING --> FAILED: third attempt fails or file corrupt
     NEEDS_REVIEW --> APPROVED: reviewer approves and server validation passes
     NEEDS_REVIEW --> REJECTED: reviewer rejects with a reason
     APPROVED --> EXPORTED: included in a CSV export
