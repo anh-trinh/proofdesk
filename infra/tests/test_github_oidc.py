@@ -13,7 +13,9 @@ from cdk_nag import AwsSolutionsChecks
 from proofdesk_infra import ProofdeskGithubOidcStack
 
 ISSUER = "token.actions.githubusercontent.com"
-REPOSITORY = "anh-trinh/proofdesk"
+# Immutable subject (owner and repository IDs), as GET repos/{repo}/actions/oidc/customization/sub
+# reports it; the mutable form repo:anh-trinh/proofdesk must not match.
+SUBJECT_PREFIX = "repo:anh-trinh@13479665/proofdesk@1451097907"
 BOOTSTRAP_ROLES = ("deploy", "file-publishing", "image-publishing", "lookup")
 ENVIRONMENTS = ("dev", "prod")
 
@@ -30,7 +32,7 @@ def assert_trusts_only(trust: dict[str, Any], provider_id: str, environment: str
     assert statement["Condition"] == {
         "StringEquals": {
             f"{ISSUER}:aud": "sts.amazonaws.com",
-            f"{ISSUER}:sub": f"repo:{REPOSITORY}:environment:{environment}",
+            f"{ISSUER}:sub": f"{SUBJECT_PREFIX}:environment:{environment}",
         }
     }
 
@@ -141,6 +143,12 @@ def test_no_statement_uses_a_wildcard(template: Template) -> None:
         pytest.param(lambda c: c["StringEquals"].pop(f"{ISSUER}:sub"), id="sub-missing"),
         pytest.param(lambda c: c["StringEquals"].pop(f"{ISSUER}:aud"), id="aud-missing"),
         pytest.param(lambda c: c.update(StringLike=c.pop("StringEquals")), id="string-like"),
+        pytest.param(
+            lambda c: c["StringEquals"].update(
+                {f"{ISSUER}:sub": "repo:anh-trinh/proofdesk:environment:dev"}
+            ),
+            id="mutable-sub",
+        ),
     ],
 )
 def test_check_rejects_a_weakened_trust_policy(
