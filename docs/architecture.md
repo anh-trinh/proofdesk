@@ -216,12 +216,12 @@ flowchart TB
 
     subgraph account["One workload account"]
         oidc["ProofdeskGithubOidcStack<br/>one deploy role per stage"]
-        subgraph dev["dev stage, ap-southeast-2"]
+        subgraph dev["dev stage: ap-southeast-2, CloudFront is global"]
             cfdev["CloudFront"]
             webdev["web<br/>Lambda function URL"]
             restdev["api, processor, queues, tables, buckets"]
         end
-        subgraph prod["prod stage, ap-southeast-2"]
+        subgraph prod["prod stage: ap-southeast-2, CloudFront is global"]
             cfprod["CloudFront"]
             webprod["web<br/>Lambda function URL"]
             restprod["api, processor, queues, tables, buckets"]
