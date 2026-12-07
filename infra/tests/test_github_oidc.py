@@ -2,7 +2,7 @@
 
 import copy
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
 import pytest
@@ -144,7 +144,9 @@ def test_no_statement_uses_a_wildcard(template: Template) -> None:
     ],
 )
 def test_check_rejects_a_weakened_trust_policy(
-    roles: dict[str, dict[str, Any]], provider_id: str, weaken: Any
+    roles: dict[str, dict[str, Any]],
+    provider_id: str,
+    weaken: Callable[[dict[str, Any]], object],
 ) -> None:
     trust = copy.deepcopy(roles["proofdesk-deploy-dev"]["AssumeRolePolicyDocument"])
     weaken(trust["Statement"][0]["Condition"])
