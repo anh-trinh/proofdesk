@@ -13,8 +13,8 @@ changes the design.
 
 ## Three principles
 
-1. **The browser talks only to the web app.** The TanStack Start server (the backend for
-   frontend, BFF) is the only public entry point.
+1. **The browser has one application server.** Every action goes through the TanStack Start
+   server (the backend for frontend, BFF). Files move to and from S3 through presigned URLs.
 2. **The BFF calls Python with an IAM-authorised Lambda invoke, not a public API**
    ([ADR-0001](decisions/0001-bff-invokes-python-lambda.md)). This removes a second public
    endpoint and its cost.
@@ -90,7 +90,7 @@ written yet.
 
 | Container | Technology | Responsibility, and the only things it may do | ADR | Milestone |
 | --- | --- | --- | --- | --- |
-| `CloudFront` | Amazon CloudFront | Only public entry to the app: security headers, static assets, the secret origin header to `web` | ADR-0005 (Task 2.2) | 5 |
+| `CloudFront` | Amazon CloudFront | Public entry to the web app: security headers, static assets, the secret origin header to `web` | ADR-0005 (Task 2.2) | 5 |
 | `assets` | S3 | Static files of the web app, read through CloudFront | ADR-0005 (Task 2.2) | 5 |
 | `web` | TanStack Start on Lambda, Node.js 24 | BFF: session, CSRF, server functions. Invokes `api` and reads its own SSM parameters. No S3, DynamoDB or Bedrock access | [ADR-0001](decisions/0001-bff-invokes-python-lambda.md), ADR-0016 and ADR-0020 (Task 2.2) | 5, 6 |
 | `api` | Python 3.14 Lambda | Actions and authorisation. Reads and writes `proofdesk`; `PutItem` with `attribute_not_exists` on `audit`; presigns under `tenant/{tenantId}/` and `exports/{tenantId}/`; writes the CSV under `exports/{tenantId}/`; deletes originals under `tenant/{tenantId}/` on export and on "Delete now" | [ADR-0001](decisions/0001-bff-invokes-python-lambda.md), [ADR-0017](decisions/0017-python-314-for-business-logic.md) | 2, 5, 6 |
