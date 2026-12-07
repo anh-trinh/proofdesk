@@ -78,7 +78,7 @@ The security level is OWASP ASVS 5.0 Level 2, accessibility is WCAG 2.2 AA, and 
 
 ### Old IDs
 
-ADRs written before this version use the first numbering. Read them with this table.
+ADRs written before this version use the first numbering. Read them with this table. Targets quoted in those ADRs are the old ones; the table above is current.
 
 | In older ADRs | Now |
 | --- | --- |
