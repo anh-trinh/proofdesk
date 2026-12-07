@@ -43,6 +43,9 @@
             "context": "python"
           },
           {
+            "context": "infra"
+          },
+          {
             "context": "secrets"
           },
           {

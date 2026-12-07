@@ -1,0 +1,42 @@
+[project]
+name = "proofdesk-infra"
+version = "0.1.0"
+description = "ProofDesk AWS infrastructure in CDK"
+requires-python = ">=3.14"
+dependencies = [
+    "aws-cdk-lib>=2.278.0",
+    "cdk-nag>=3.1.0",
+    "constructs>=10.8.1",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+# The CDK app runs from this folder; it is not installed as a package.
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "N", "SIM", "RUF", "C90", "PLR0913", "FBT"]  # S = bandit (security)
+
+[tool.ruff.lint.isort]
+known-first-party = ["proofdesk_infra", "tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # pytest uses plain assert
+
+[tool.mypy]
+strict = true
+python_version = "3.14"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
