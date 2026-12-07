@@ -58,13 +58,35 @@ digital signature inside e-invoice XML.
 
 ## Non-functional requirements
 
-| ID | Type | Measurable requirement |
-| --- | --- | --- |
-| NFR-01 | Performance | XML processed in under 3 s; one-page image or PDF under 20 s (p95) |
-| NFR-02 | Accuracy | On the eval set: tax ID, invoice number, total correct at 95% or more; line items F1 at 85% or more |
-| NFR-03 | Cost | Under 0.01 USD per document; infrastructure under 5 USD per month; budget alerts at 5 and 10 USD |
-| NFR-04 | Reliability | Each document processed exactly once in effect even if SQS redelivers; 3 failures go to the DLQ with an alarm |
-| NFR-05 | Security | No secret in the repo; no `*` in IAM actions or resources; data encrypted at rest and in transit |
-| NFR-06 | Privacy | Logs and eval set contain no PII; originals deleted on export, unfinished ones after 7 days; no data leaves Australia when using the `au.` profile |
-| NFR-07 | Testing | Python coverage 90% or more, frontend 80% or more; CI blocks merge on red |
-| NFR-08 | Accessibility | The review screen is fully usable with a keyboard |
+The security level is OWASP ASVS 5.0 Level 2, accessibility is WCAG 2.2 AA, and the data region is
+`ap-southeast-2`.
+
+| ID | Category | Requirement | How it is measured and where the evidence lives | Standard |
+| --- | --- | --- | --- | --- |
+| NFR-01 | Pipeline latency | XML: upload complete to `NEEDS_REVIEW` p95 ≤ 5 s. One-page image or PDF: p95 ≤ 20 s | `ProcessingLatencyMs` metric from the S3 event time, per path (`xml`, `ai`) | Google SRE: percentiles, not averages |
+| NFR-02 | Web performance | Review screen LCP ≤ 2.5 s and INP ≤ 200 ms at p75. Warm server function p95 ≤ 800 ms. Cold starts reported separately | Lighthouse CI on PRs that touch `apps/web`, `web-vitals` in the browser, Lambda duration metrics | Core Web Vitals |
+| NFR-03 | Availability | Internal SLO: 99.5% of web requests succeed over 30 days (error budget about 3.6 hours). Pipeline: 99% of documents reach a final state within 10 minutes. No public SLA | CloudFront and Lambda error metrics, `DocumentsProcessed` by result | Google SRE |
+| NFR-04 | Accuracy | On the synthetic evaluation set: seller tax ID, invoice number and total ≥ 95% exact; line items F1 ≥ 85%; hallucination rate (a value where the truth is empty) ≤ 2% | `make eval` report in `evals/reports/` | Evidence from the evaluation set |
+| NFR-05 | Cost | ≤ 10 USD a month at demo scale (500 documents), target ≤ 5 USD. Model cost ≤ 0.002 USD per AI-read document. Budget alerts at 5 and 10 USD | AWS Budgets, `CostUsd` metric, monthly actual in `docs/cost.md` | AWS Well-Architected cost pillar, FinOps |
+| NFR-06 | Security | OWASP ASVS 5.0 Level 2, since the system stores financial and personal data. No secret in the repository. No `*` in IAM actions or resources. Data encrypted at rest and in transit | ASVS identifiers in acceptance criteria and test names, cdk-nag, CodeQL, secret scanning | OWASP ASVS 5.0, Top 10:2025 |
+| NFR-07 | Data region and privacy | All data stored in `ap-southeast-2`. Model inference only through the `au.` profile (Sydney and Melbourne), never `global.`. No personal data in logs, the evaluation set or evaluation reports. Originals deleted on export or after 7 days | CDK test on regions and model ID, log scan test, lifecycle test | Privacy by design, Australian Privacy Principles (APP 8, cross-border) |
+| NFR-08 | Reliability | One result per document even when SQS redelivers. A message that fails 3 times goes to the DLQ, and an alarm fires within 5 minutes | Integration tests with `moto`, alarm test in dev | At-least-once delivery, Powertools idempotency |
+| NFR-09 | Accessibility | WCAG 2.2 level AA on every screen. The review flow works with the keyboard only. axe-core finds 0 serious or critical issues | `@axe-core/playwright` in end-to-end tests, manual keyboard and screen reader pass per milestone | WCAG 2.2 |
+| NFR-10 | Backup and recovery | RPO ≤ 5 minutes (not verified: check the AWS page "Point-in-time recovery for DynamoDB") and RTO ≤ 4 hours for the `proofdesk` and `audit` tables. Originals are not backed up, by design | DynamoDB point-in-time recovery, restore test recorded at each milestone from M2 | AWS Well-Architected reliability pillar |
+| NFR-11 | Quality gates | CI on a PR finishes in ≤ 10 minutes and a red run blocks the merge. Coverage never drops below its current value: Python ≥ 90% branch, web ≥ 80% | GitHub Actions duration, coverage reports, the `main` ruleset | Fowler, Practical Test Pyramid |
+| NFR-12 | Handover | A new engineer goes from clone to a green `make check` in ≤ 30 minutes, following README and CONTRIBUTING only | Handover test at the end of each milestone | Project handover practice |
+
+### Old IDs
+
+ADRs written before this version use the first numbering. Read them with this table.
+
+| In older ADRs | Now |
+| --- | --- |
+| Old NFR-01 (performance) | NFR-01 |
+| Old NFR-02 (accuracy) | NFR-04 |
+| Old NFR-03 (cost) | NFR-05 |
+| Old NFR-04 (reliability) | NFR-08 |
+| Old NFR-05 (security) | NFR-06 |
+| Old NFR-06 (privacy) | NFR-07 |
+| Old NFR-07 (testing) | NFR-11 |
+| Old NFR-08 (accessibility) | NFR-09 |
