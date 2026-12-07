@@ -37,8 +37,11 @@ and the trust policy names this repository and one environment per role.
 `ProofdeskGithubOidcStack` holds one OIDC provider for `token.actions.githubusercontent.com`
 and two roles, `proofdesk-deploy-dev` and `proofdesk-deploy-prod`. Each trust policy uses
 `StringEquals` on `aud` = `sts.amazonaws.com` and on
-`sub` = `repo:anh-trinh/proofdesk:environment:<env>`, so a token from another repository, a
-fork, a branch job without an environment, or the other environment cannot assume the role. A
+`sub` = `repo:anh-trinh@13479665/proofdesk@1451097907:environment:<env>`, so a token from
+another repository, a fork, a branch job without an environment, or the other environment
+cannot assume the role. The repository uses GitHub's immutable OIDC subject, which adds the
+owner and repository IDs: a new repository that takes over the name `anh-trinh/proofdesk`
+after a rename or deletion gets other IDs and cannot assume the role either (issue #109). A
 role may only assume the four CDK bootstrap roles of its account and region. The `prod`
 environment requires the maintainer's review and accepts only `v*` tags.
 
@@ -90,6 +93,7 @@ manual workflow `oidc-check` prints the assumed-role ARN for a chosen environmen
 ## More Information
 
 * Issue #106
+* Issue #109: the trust policy uses the immutable subject
 * [ADR-0008](0008-aws-cdk-in-python.md): AWS CDK in Python
 * [Configuring OpenID Connect in Amazon Web Services](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws)
 * [aws-actions/configure-aws-credentials](https://github.com/aws-actions/configure-aws-credentials)

@@ -9,6 +9,10 @@ from constructs import Construct
 ISSUER = "token.actions.githubusercontent.com"
 AUDIENCE = "sts.amazonaws.com"
 REPOSITORY = "anh-trinh/proofdesk"
+# The repository uses GitHub's immutable OIDC subject: owner and repository IDs follow the names,
+# so a new repository that reuses the name cannot match. Source:
+# GET repos/anh-trinh/proofdesk/actions/oidc/customization/sub (sub_claim_prefix).
+SUBJECT_PREFIX = "repo:anh-trinh@13479665/proofdesk@1451097907"
 ENVIRONMENTS = ("dev", "prod")
 # The roles `cdk bootstrap` creates; deploying through them is all CI needs.
 BOOTSTRAP_ROLES = ("deploy", "file-publishing", "image-publishing", "lookup")
@@ -44,7 +48,7 @@ class ProofdeskGithubOidcStack(Stack):
                     conditions={
                         "StringEquals": {
                             f"{ISSUER}:aud": AUDIENCE,
-                            f"{ISSUER}:sub": f"repo:{REPOSITORY}:environment:{environment}",
+                            f"{ISSUER}:sub": f"{SUBJECT_PREFIX}:environment:{environment}",
                         }
                     },
                 ),
