@@ -25,8 +25,7 @@ def assert_trusts_only(trust: dict[str, Any], provider_id: str, environment: str
     statement = statements[0]
     assert statement["Effect"] == "Allow"
     assert statement["Action"] == "sts:AssumeRoleWithWebIdentity"
-    assert list(statement["Principal"]) == ["Federated"]
-    assert provider_id in json.dumps(statement["Principal"]["Federated"])
+    assert statement["Principal"] == {"Federated": {"Ref": provider_id}}
     # StringEquals only: StringLike would let a wildcard in sub match other repositories.
     assert statement["Condition"] == {
         "StringEquals": {
